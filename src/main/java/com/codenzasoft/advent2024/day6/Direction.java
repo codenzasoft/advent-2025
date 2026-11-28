@@ -37,6 +37,15 @@ public enum Direction {
     return symbol;
   }
 
+  public Direction turnLeft() {
+    return switch (this) {
+      case UP -> LEFT;
+      case RIGHT -> UP;
+      case DOWN -> RIGHT;
+      case LEFT -> DOWN;
+    };
+  }
+
   public Direction turnRight() {
     return switch (this) {
       case UP -> RIGHT;

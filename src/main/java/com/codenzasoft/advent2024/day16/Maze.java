@@ -1,0 +1,61 @@
+package com.codenzasoft.advent2024.day16;
+
+import com.codenzasoft.advent2024.day6.Direction;
+import com.codenzasoft.advent2024.day6.Position;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public record Maze(Position origin, Direction heading, Position destination, Set<Position> walls) {
+
+  public static Maze parse(List<String> input) {
+    Position origin = null;
+    Position destination = null;
+    Set<Position> walls = new HashSet<>();
+    int row = 0;
+    for (String line : input) {
+      int col = 0;
+      for (char ch : line.toCharArray()) {
+        final Position position = new Position(row, col);
+        switch (ch) {
+          case '#':
+            walls.add(position);
+            break;
+          case 'S':
+            origin = position;
+            break;
+          case 'E':
+            destination = position;
+            break;
+        }
+        col++;
+      }
+      row++;
+    }
+    return new Maze(origin, Direction.RIGHT, destination, walls);
+  }
+
+  public List<Trajectory> possibleTrajectories(final Trajectory trajectory) {
+    final List<Trajectory> possibilities = new ArrayList<>();
+    final Position position = trajectory.position();
+    attemptTrajectory(position, trajectory.heading(), possibilities);
+    attemptTrajectory(position, trajectory.heading().turnLeft(), possibilities);
+    attemptTrajectory(position, trajectory.heading().turnRight(), possibilities);
+    return possibilities;
+  }
+
+  private void attemptTrajectory(
+      final Position position,
+      final Direction direction,
+      final List<Trajectory> possibleTrajectories) {
+    final Position possible = position.move(direction);
+    if (!isWall(possible)) {
+      possibleTrajectories.add(new Trajectory(possible, direction));
+    }
+  }
+
+  public boolean isWall(final Position position) {
+    return walls.contains(position);
+  }
+}
