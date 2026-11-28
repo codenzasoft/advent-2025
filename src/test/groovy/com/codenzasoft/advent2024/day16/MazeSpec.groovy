@@ -27,10 +27,16 @@ class MazeSpec extends Specification {
         var search = new RouteSearch(maze)
 
         when:
-        var root = search.searchRoutes()
+        var root = search.findRoutes()
 
         then:
         root != null
         root.hasExit()
+
+        when:
+        var routes = search.buildRoutes(root)
+
+        then:
+        routes.size() == 2
     }
 }
