@@ -32,7 +32,7 @@ public class RouteSearch {
         System.out.println("Dead end: " + node.getData().position());
       } else {
         for (Trajectory candidate : candidates) {
-          System.out.println("Visiting: " + candidate.position());
+          //          System.out.println("Visiting: " + candidate.position());
           final TreeNode<Trajectory> alreadyVisited = visited.get(candidate);
           if (alreadyVisited != null) {
             if (alreadyVisited.hasExit()) {
@@ -50,7 +50,8 @@ public class RouteSearch {
 
   public List<Route> findRoutes2() {
     final List<Route> routes = new ArrayList<>();
-    findRoutes(new Trajectory(maze.origin(), maze.heading()), new Route(List.of(), false), routes);
+    final Trajectory first = new Trajectory(maze.origin(), maze.heading());
+    findRoutes(first, new Route(List.of(first), 0, false), routes);
     return routes;
   }
 
@@ -59,29 +60,29 @@ public class RouteSearch {
     if (trajectory.position().equals(maze.destination())) {
       // route with exit
       routes.add(route.withExit(true));
-      System.out.println("Found exit: " + trajectory.position());
+      //      System.out.println("Found exit: " + trajectory.position());
     } else {
       final List<Trajectory> candidates = maze.possibleTrajectories(trajectory);
       if (candidates.isEmpty()) {
         // dead-end route
         routes.add(route);
-        System.out.println("Dead end: " + trajectory.position());
+        //        System.out.println("Dead end: " + trajectory.position());
       } else {
         for (Trajectory candidate : candidates) {
-          System.out.println("Visiting: " + candidate.position());
+          //          System.out.println("Visiting: " + candidate.position());
           // avoid cycles in current route
           if (!route.contains(candidate)) {
-            final Optional<Route> maybeVisited = findExistingRoute(candidate, routes);
-            if (maybeVisited.isPresent()) {
-              final Route alreadyVisited = maybeVisited.get();
-              final Route combinedRoute =
-                  route
-                      .addAll(alreadyVisited.subRoute(trajectory).trajectories())
-                      .withExit(alreadyVisited.hasExit());
-              routes.add(combinedRoute);
-            } else {
-              findRoutes(candidate, route.addTrajectory(candidate), routes);
-            }
+            //            final Optional<Route> maybeVisited = findExistingRoute(candidate, routes);
+            //            if (maybeVisited.isPresent()) {
+            //              final Route alreadyVisited = maybeVisited.get();
+            //              final Route combinedRoute =
+            //                  route
+            //                      .addAll(alreadyVisited.subRoute(candidate).trajectories())
+            //                      .withExit(alreadyVisited.hasExit());
+            //              routes.add(combinedRoute);
+            //            } else {
+            findRoutes(candidate, route.addTrajectory(candidate), routes);
+            //            }
           }
         }
       }
@@ -94,7 +95,7 @@ public class RouteSearch {
 
   public List<Route> buildRoutes(final TreeNode<Trajectory> root) {
     final List<Route> routes = new ArrayList<>();
-    buildRoutes(root, routes, new Route(List.of(), false));
+    buildRoutes(root, routes, new Route(List.of(), 0, false));
     return routes;
   }
 

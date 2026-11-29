@@ -66,9 +66,13 @@ class MazeSpec extends Specification {
         when:
         var routes = search.findRoutes2()
         var goodRoutes = routes.stream().filter(Route::hasExit).toList()
-        goodRoutes.forEach { route -> print(maze.routeString(route)) }
+        var min = goodRoutes.stream().mapToLong(Route::cost).min().orElse(0)
+        var minRoute = goodRoutes.stream().filter(route -> route.cost() == min).findFirst().orElse(null)
+        print(maze.routeString(minRoute))
 
         then:
         goodRoutes.size() > 0
+        min == 7036
     }
+
 }
