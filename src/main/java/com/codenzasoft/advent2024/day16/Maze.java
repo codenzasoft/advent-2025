@@ -2,12 +2,15 @@ package com.codenzasoft.advent2024.day16;
 
 import com.codenzasoft.advent2024.day6.Direction;
 import com.codenzasoft.advent2024.day6.Position;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
-public record Maze(Position origin, Direction heading, Position destination, Set<Position> walls) {
+public record Maze(
+    int rows,
+    int cols,
+    Position origin,
+    Direction heading,
+    Position destination,
+    Set<Position> walls) {
 
   public static Maze parse(List<String> input) {
     Position origin = null;
@@ -33,15 +36,16 @@ public record Maze(Position origin, Direction heading, Position destination, Set
       }
       row++;
     }
-    return new Maze(origin, Direction.RIGHT, destination, walls);
+    return new Maze(
+        input.size(), input.getFirst().length(), origin, Direction.RIGHT, destination, walls);
   }
 
   public List<Trajectory> possibleTrajectories(final Trajectory trajectory) {
     final List<Trajectory> possibilities = new ArrayList<>();
     final Position position = trajectory.position();
     attemptTrajectory(position, trajectory.heading(), possibilities);
-    attemptTrajectory(position, trajectory.heading().turnLeft(), possibilities);
     attemptTrajectory(position, trajectory.heading().turnRight(), possibilities);
+    attemptTrajectory(position, trajectory.heading().turnLeft(), possibilities);
     return possibilities;
   }
 
@@ -57,5 +61,35 @@ public record Maze(Position origin, Direction heading, Position destination, Set
 
   public boolean isWall(final Position position) {
     return walls.contains(position);
+  }
+
+  public String toString() {
+    return routeString(new Route(List.of(), false));
+  }
+
+  public String routeString(final Route route) {
+    final StringBuilder builder = new StringBuilder();
+    if (!route.trajectories().isEmpty()) {
+      builder.append("Cost: ").append(route.cost()).append("\n");
+    }
+    for (int row = 0; row < rows; row++) {
+      for (int col = 0; col < cols; col++) {
+        final Position position = new Position(row, col);
+        final Optional<Trajectory> trajectory = route.findTrajectory(position);
+        if (isWall(position)) {
+          builder.append("#");
+        } else if (origin().equals(position)) {
+          builder.append("S");
+        } else if (destination().equals(position)) {
+          builder.append("E");
+        } else if (trajectory.isPresent()) {
+          builder.append(trajectory.get().heading().symbol());
+        } else {
+          builder.append(".");
+        }
+      }
+      builder.append("\n");
+    }
+    return builder.toString();
   }
 }
