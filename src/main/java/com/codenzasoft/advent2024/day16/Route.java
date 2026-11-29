@@ -4,6 +4,7 @@ import com.codenzasoft.advent2024.day6.Position;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public record Route(List<Trajectory> trajectories, int cost, boolean hasExit)
     implements Comparable<Route> {
@@ -27,6 +28,13 @@ public record Route(List<Trajectory> trajectories, int cost, boolean hasExit)
 
   public boolean contains(Trajectory trajectory) {
     return trajectories.contains(trajectory);
+  }
+
+  public boolean containsPosition(Position position) {
+    return trajectories.stream()
+        .map(Trajectory::position)
+        .collect(Collectors.toSet())
+        .contains(position);
   }
 
   public Optional<Trajectory> findTrajectory(Position position) {

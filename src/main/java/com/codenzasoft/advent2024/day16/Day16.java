@@ -13,8 +13,8 @@ public class Day16 {
   public int solvePart1(List<String> lines) {
     final Maze maze = Maze.parse(lines);
     final RouteSearch search = new RouteSearch(maze);
-    final List<Route> routes = search.findRoutes2();
-    final List<Route> exitRoutes = routes.stream().filter(Route::hasExit).sorted().toList();
-    return exitRoutes.getFirst().cost();
+    final TreeNode<Trajectory> root = search.buildRouteTree();
+    final List<Route> sorted = search.buildRoutesFromTree(root);
+    return sorted.getFirst().cost();
   }
 }

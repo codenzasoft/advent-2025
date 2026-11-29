@@ -10,17 +10,19 @@ public class RouteSearch {
     this.maze = maze;
   }
 
-  public TreeNode<Trajectory> findRoutes() {
+  public TreeNode<Trajectory> buildRouteTree() {
     final Map<Trajectory, TreeNode<Trajectory>> visited = new HashMap<>();
     final TreeNode<Trajectory> root =
         new TreeNode<>(new Trajectory(maze.origin(), maze.heading()), 0);
-    searchRoute(root, visited);
+    final Route parents = new Route(List.of(), 0, false);
+    searchRoute(root, visited, parents);
     return root;
   }
 
   private void searchRoute(
-      final TreeNode<Trajectory> node, final Map<Trajectory, TreeNode<Trajectory>> visited) {
-    visited.put(node.getData(), node);
+      final TreeNode<Trajectory> node,
+      final Map<Trajectory, TreeNode<Trajectory>> visited,
+      final Route parents) {
     if (node.getData().position().equals(maze.destination())) {
       node.setHasExit(true);
       System.out.println("Found route: " + node.getData().position());
@@ -29,84 +31,86 @@ public class RouteSearch {
       if (candidates.isEmpty()) {
         // dead-end
         node.setHasExit(false);
-        System.out.println("Dead end: " + node.getData().position());
+        //        System.out.println("Dead end: " + node.getData().position());
       } else {
         for (Trajectory candidate : candidates) {
-          //          System.out.println("Visiting: " + candidate.position());
-          final TreeNode<Trajectory> alreadyVisited = visited.get(candidate);
-          if (alreadyVisited != null) {
-            if (alreadyVisited.hasExit()) {
-              node.addExistingChild(alreadyVisited);
+          if (!parents.containsPosition(candidate.position())) {
+            // not a cycle
+            final TreeNode<Trajectory> alreadyVisited = visited.get(candidate);
+            if (alreadyVisited != null) {
+              // we've already been on this branch
+              if (node.getDepth() < alreadyVisited.getDepth()) {
+                // don't keep longer routes
+                //                System.out.println("Combine routes: " +
+                // alreadyVisited.getData().position());
+                node.addExistingChild(alreadyVisited);
+              } else {
+                //                System.out.println("Discarding longer route");
+              }
+            } else {
+              final TreeNode<Trajectory> child = node.addChild(candidate);
+              searchRoute(child, visited, parents.addTrajectory(candidate));
             }
           } else {
-            final TreeNode<Trajectory> child = node.addChild(candidate);
-            searchRoute(child, visited);
+            //            System.out.println("Discarding cycle");
           }
         }
         node.setHasExit(node.getChildren().stream().anyMatch(TreeNode::hasExit));
       }
     }
+    visited.put(node.getData(), node);
   }
 
   public List<Route> findRoutes2() {
     final List<Route> routes = new ArrayList<>();
     final Trajectory first = new Trajectory(maze.origin(), maze.heading());
-    findRoutes(first, new Route(List.of(first), 0, false), routes);
+    buildRouteTree(first, new Route(List.of(first), 0, false), routes);
     return routes;
   }
 
-  private void findRoutes(
+  private void buildRouteTree(
       final Trajectory trajectory, final Route route, final List<Route> routes) {
+    if (!routes.isEmpty()) {
+      final Route shortest = routes.getFirst();
+      if (route.cost() > shortest.cost()) {
+        // don't bother with longer routes
+        return;
+      }
+    }
     if (trajectory.position().equals(maze.destination())) {
-      // route with exit
+      // route with exit - add and sort so the shortest route is first
       routes.add(route.withExit(true));
-      //      System.out.println("Found exit: " + trajectory.position());
+      Collections.sort(routes);
     } else {
       final List<Trajectory> candidates = maze.possibleTrajectories(trajectory);
       if (candidates.isEmpty()) {
-        // dead-end route
-        routes.add(route);
-        //        System.out.println("Dead end: " + trajectory.position());
+        // dead-end route (don't record it)
       } else {
         for (Trajectory candidate : candidates) {
-          //          System.out.println("Visiting: " + candidate.position());
           // avoid cycles in current route
-          if (!route.contains(candidate)) {
-            //            final Optional<Route> maybeVisited = findExistingRoute(candidate, routes);
-            //            if (maybeVisited.isPresent()) {
-            //              final Route alreadyVisited = maybeVisited.get();
-            //              final Route combinedRoute =
-            //                  route
-            //                      .addAll(alreadyVisited.subRoute(candidate).trajectories())
-            //                      .withExit(alreadyVisited.hasExit());
-            //              routes.add(combinedRoute);
-            //            } else {
-            findRoutes(candidate, route.addTrajectory(candidate), routes);
-            //            }
+          if (!route.containsPosition(candidate.position())) {
+            buildRouteTree(candidate, route.addTrajectory(candidate), routes);
           }
         }
       }
     }
   }
 
-  private Optional<Route> findExistingRoute(final Trajectory trajectory, List<Route> routes) {
-    return routes.stream().filter(route -> route.contains(trajectory)).findFirst();
-  }
-
-  public List<Route> buildRoutes(final TreeNode<Trajectory> root) {
+  public List<Route> buildRoutesFromTree(final TreeNode<Trajectory> root) {
     final List<Route> routes = new ArrayList<>();
-    buildRoutes(root, routes, new Route(List.of(), 0, false));
+    buildRoutesFromTree(root, routes, new Route(List.of(root.getData()), 0, false));
+    Collections.sort(routes);
     return routes;
   }
 
-  private void buildRoutes(
+  private void buildRoutesFromTree(
       final TreeNode<Trajectory> node, final List<Route> routes, final Route route) {
     if (node.getData().position().equals(maze.destination())) {
-      routes.add(route);
+      routes.add(route.withExit(true));
     } else {
       for (TreeNode<Trajectory> child : node.getChildren()) {
         if (child.hasExit()) {
-          buildRoutes(child, routes, route.addTrajectory(child.getData()));
+          buildRoutesFromTree(child, routes, route.addTrajectory(child.getData()));
         }
       }
     }

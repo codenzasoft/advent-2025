@@ -27,18 +27,18 @@ class MazeSpec extends Specification {
         var search = new RouteSearch(maze)
 
         when:
-        var root = search.findRoutes()
+        var root = search.buildRouteTree()
 
         then:
         root != null
-        root.hasExit()
 
         when:
-        var routes = search.buildRoutes(root)
-        routes.forEach { route -> print(maze.routeString(route)) }
+        var routes = search.buildRoutesFromTree(root)
+        var minRoute = routes.getFirst();
 
         then:
-        routes.size() == 2
+        minRoute.cost() == 7036
+        routes.stream().allMatch {r -> r.hasExit()}
     }
 
     def "test alternate route searching"() {
