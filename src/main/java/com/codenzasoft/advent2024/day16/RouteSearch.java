@@ -11,6 +11,7 @@ public class RouteSearch {
   }
 
   public TreeNode<Trajectory> buildRouteTree() {
+    System.out.println("Building tree of routes...");
     final Map<Trajectory, TreeNode<Trajectory>> visited = new HashMap<>();
     final TreeNode<Trajectory> root =
         new TreeNode<>(new Trajectory(maze.origin(), maze.heading()), 0);
@@ -39,7 +40,7 @@ public class RouteSearch {
             final TreeNode<Trajectory> alreadyVisited = visited.get(candidate);
             if (alreadyVisited != null) {
               // we've already been on this branch
-              if (node.getDepth() < alreadyVisited.getDepth()) {
+              if (node.getDepth() < alreadyVisited.getDepth() && alreadyVisited.hasExit()) {
                 // don't keep longer routes
                 //                System.out.println("Combine routes: " +
                 // alreadyVisited.getData().position());
@@ -64,11 +65,11 @@ public class RouteSearch {
   public List<Route> findRoutes2() {
     final List<Route> routes = new ArrayList<>();
     final Trajectory first = new Trajectory(maze.origin(), maze.heading());
-    buildRouteTree(first, new Route(List.of(first), 0, false), routes);
+    buildRoute(first, new Route(List.of(first), 0, false), routes);
     return routes;
   }
 
-  private void buildRouteTree(
+  private void buildRoute(
       final Trajectory trajectory, final Route route, final List<Route> routes) {
     if (!routes.isEmpty()) {
       final Route shortest = routes.getFirst();
@@ -89,7 +90,7 @@ public class RouteSearch {
         for (Trajectory candidate : candidates) {
           // avoid cycles in current route
           if (!route.containsPosition(candidate.position())) {
-            buildRouteTree(candidate, route.addTrajectory(candidate), routes);
+            buildRoute(candidate, route.addTrajectory(candidate), routes);
           }
         }
       }
@@ -97,6 +98,7 @@ public class RouteSearch {
   }
 
   public List<Route> buildRoutesFromTree(final TreeNode<Trajectory> root) {
+    System.out.println("Building routes from tree...");
     final List<Route> routes = new ArrayList<>();
     buildRoutesFromTree(root, routes, new Route(List.of(root.getData()), 0, false));
     Collections.sort(routes);
@@ -105,8 +107,16 @@ public class RouteSearch {
 
   private void buildRoutesFromTree(
       final TreeNode<Trajectory> node, final List<Route> routes, final Route route) {
+    if (!routes.isEmpty()) {
+      final Route shortest = routes.getFirst();
+      if (route.cost() > shortest.cost()) {
+        // don't bother with longer routes
+        return;
+      }
+    }
     if (node.getData().position().equals(maze.destination())) {
       routes.add(route.withExit(true));
+      Collections.sort(routes);
     } else {
       for (TreeNode<Trajectory> child : node.getChildren()) {
         if (child.hasExit()) {
