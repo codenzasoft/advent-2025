@@ -75,4 +75,33 @@ class MazeSpec extends Specification {
         min == 7036
     }
 
+    def "test priority queue searching"() {
+        setup:
+        var lines = [
+                "###############",
+                "#.......#....E#",
+                "#.#.###.#.###.#",
+                "#.....#.#...#.#",
+                "#.###.#####.#.#",
+                "#.#.#.......#.#",
+                "#.#.#####.###.#",
+                "#...........#.#",
+                "###.#.#####.#.#",
+                "#...#.....#.#.#",
+                "#.#.#.###.#.#.#",
+                "#.....#...#.#.#",
+                "#.###.#.#.#.#.#",
+                "#S..#.....#...#",
+                "###############"
+        ]
+        var maze = Maze.parse(lines)
+        var search = new RouteSearch(maze)
+
+        when:
+        var min = search.prioritySearch()
+
+        then:
+        min == 7036
+    }
+
 }

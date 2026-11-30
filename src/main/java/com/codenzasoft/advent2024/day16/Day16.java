@@ -10,11 +10,9 @@ public class Day16 {
     System.out.println("The answer to part 1 (min cost) is: " + new Day16().solvePart1(lines));
   }
 
-  public int solvePart1(List<String> lines) {
+  public long solvePart1(List<String> lines) {
     final Maze maze = Maze.parse(lines);
     final RouteSearch search = new RouteSearch(maze);
-    final TreeNode<Trajectory> root = search.buildRouteTree();
-    final List<Route> sorted = search.buildRoutesFromTree(root);
-    return sorted.getFirst().cost();
+    return search.prioritySearch();
   }
 }

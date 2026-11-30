@@ -1,5 +1,7 @@
 package com.codenzasoft.advent2024.day16;
 
+import com.codenzasoft.advent2024.day6.Direction;
+import com.codenzasoft.advent2024.day6.Position;
 import java.util.*;
 
 public class RouteSearch {
@@ -40,7 +42,7 @@ public class RouteSearch {
             final TreeNode<Trajectory> alreadyVisited = visited.get(candidate);
             if (alreadyVisited != null) {
               // we've already been on this branch
-              if (node.getDepth() < alreadyVisited.getDepth() && alreadyVisited.hasExit()) {
+              if (alreadyVisited.hasExit()) {
                 // don't keep longer routes
                 //                System.out.println("Combine routes: " +
                 // alreadyVisited.getData().position());
@@ -111,18 +113,65 @@ public class RouteSearch {
       final Route shortest = routes.getFirst();
       if (route.cost() > shortest.cost()) {
         // don't bother with longer routes
+        System.out.println(
+            "Discarding route "
+                + route.trajectories().getLast().position()
+                + " direction: "
+                + route.trajectories().getLast().heading()
+                + ",  cost: "
+                + route.cost()
+                + ", size: "
+                + route.trajectories().size());
         return;
       }
     }
     if (node.getData().position().equals(maze.destination())) {
+      System.out.println("Built Route");
       routes.add(route.withExit(true));
       Collections.sort(routes);
     } else {
       for (TreeNode<Trajectory> child : node.getChildren()) {
-        if (child.hasExit()) {
+        if (child.hasExit() && !route.containsPosition(child.getData().position())) {
           buildRoutesFromTree(child, routes, route.addTrajectory(child.getData()));
         }
       }
     }
+  }
+
+  public long prioritySearch() {
+    final PriorityQueue<Node> queue = new PriorityQueue<>();
+    queue.offer(new Node(new Trajectory(maze.origin(), maze.heading()), 0));
+    final Map<Trajectory, Node> seen = new HashMap<>();
+    while (!queue.isEmpty()) {
+      final Node node = queue.poll();
+      final long currCost = node.cost();
+      final Node alreadySeen = seen.get(node.trajectory());
+      if (alreadySeen == null || currCost < alreadySeen.cost()) {
+        final Position currPosition = node.trajectory().position();
+        if (currPosition.equals(maze.destination())) {
+          return currCost;
+        }
+        final Direction currDirection = node.trajectory().heading();
+        final Position nextPosition = currPosition.move(currDirection);
+        if (!maze.isWall(nextPosition)) {
+          final Node ahead = new Node(new Trajectory(nextPosition, currDirection), currCost + 1);
+          queue.offer(ahead);
+        }
+        final Position leftPosition = currPosition.move(currDirection.turnLeft());
+        if (!maze.isWall(leftPosition)) {
+          final Node turnLeft =
+              new Node(new Trajectory(currPosition, currDirection.turnLeft()), currCost + 1000);
+          queue.offer(turnLeft);
+        }
+        final Position rightPosition = currPosition.move(currDirection.turnRight());
+        if (!maze.isWall(rightPosition)) {
+          final Node turnRight =
+              new Node(new Trajectory(currPosition, currDirection.turnRight()), currCost + 1000);
+          queue.offer(turnRight);
+        }
+        seen.put(node.trajectory(), node);
+      }
+    }
+    return -1;
   }
 }
