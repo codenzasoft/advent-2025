@@ -11,19 +11,34 @@ public class Day1 {
   public static void main(String[] args) {
     List<String> lines = PuzzleHelper.getInputLines("2026/input-day-1.txt");
     System.out.println("The answer to part 1 is: " + part1(lines));
+    System.out.println("The answer to part 2 is: " + part2(lines));
   }
 
-  public static long part1(List<String> input) {
-    final Map<Long, Integer> occurrences = new HashMap<>();
-    for (String line : input) {
+  public static Map<Long, Integer> buildOccurrences(List<String> lines) {
+    Map<Long, Integer> occurrences = new HashMap<>();
+    for (String line : lines) {
       final long key = Long.parseLong(line);
       final int curr = occurrences.getOrDefault(key, 0);
       occurrences.put(key, curr + 1);
     }
-    final List<Map.Entry<Long, Integer>> sorted =
-        occurrences.entrySet().stream()
-            .sorted(Comparator.comparing(Map.Entry<Long, Integer>::getValue).reversed())
-            .toList();
+    return occurrences;
+  }
+
+  public static long part1(List<String> input) {
+    final Map<Long, Integer> occurrences = buildOccurrences(input);
+    return solveWith(
+        occurrences, Comparator.comparing(Map.Entry<Long, Integer>::getValue).reversed());
+  }
+
+  public static long part2(List<String> input) {
+    final Map<Long, Integer> occurrences = buildOccurrences(input);
+    return solveWith(occurrences, Comparator.comparing(Map.Entry<Long, Integer>::getValue));
+  }
+
+  public static <V> long solveWith(
+      Map<Long, V> occurrences, Comparator<Map.Entry<Long, V>> comparator) {
+    final List<Map.Entry<Long, V>> sorted =
+        occurrences.entrySet().stream().sorted(comparator).toList();
     final long first = sorted.get(0).getKey();
     final long second = sorted.get(1).getKey();
     final long third = sorted.get(2).getKey();

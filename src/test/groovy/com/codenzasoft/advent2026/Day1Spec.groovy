@@ -31,10 +31,12 @@ class Day1Spec extends Specification {
         ]
 
         when:
-        var result = Day1.part1(lines)
+        var part1 = Day1.part1(lines)
+        var part2 = Day1.part2(lines)
 
         then:
-        result == 186276
+        part1 == 186276
+        part2 == 193050
     }
 
 }
