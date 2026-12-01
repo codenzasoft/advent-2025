@@ -142,13 +142,16 @@ public class RouteSearch {
     final PriorityQueue<Node> queue = new PriorityQueue<>();
     queue.offer(new Node(new Trajectory(maze.origin(), maze.heading()), 0));
     final Map<Trajectory, Node> seen = new HashMap<>();
+    final Set<Position> tiles = new HashSet<>();
     while (!queue.isEmpty()) {
       final Node node = queue.poll();
+      tiles.add(node.trajectory().position());
       final long currCost = node.cost();
       final Node alreadySeen = seen.get(node.trajectory());
-      if (alreadySeen == null || currCost < alreadySeen.cost()) {
+      if (alreadySeen == null || currCost <= alreadySeen.cost()) {
         final Position currPosition = node.trajectory().position();
         if (currPosition.equals(maze.destination())) {
+          System.out.println("SIZE: " + tiles.size());
           return currCost;
         }
         final Direction currDirection = node.trajectory().heading();
@@ -157,21 +160,20 @@ public class RouteSearch {
           final Node ahead = new Node(new Trajectory(nextPosition, currDirection), currCost + 1);
           queue.offer(ahead);
         }
-        final Position leftPosition = currPosition.move(currDirection.turnLeft());
-        if (!maze.isWall(leftPosition)) {
-          final Node turnLeft =
-              new Node(new Trajectory(currPosition, currDirection.turnLeft()), currCost + 1000);
-          queue.offer(turnLeft);
-        }
-        final Position rightPosition = currPosition.move(currDirection.turnRight());
-        if (!maze.isWall(rightPosition)) {
-          final Node turnRight =
-              new Node(new Trajectory(currPosition, currDirection.turnRight()), currCost + 1000);
-          queue.offer(turnRight);
-        }
+        attemptTurn(node, currDirection.turnLeft()).ifPresent(queue::offer);
+        attemptTurn(node, currDirection.turnRight()).ifPresent(queue::offer);
         seen.put(node.trajectory(), node);
       }
     }
     return -1;
+  }
+
+  private Optional<Node> attemptTurn(final Node node, final Direction direction) {
+    final Position currPosition = node.trajectory().position();
+    final Position nextPosition = currPosition.move(direction);
+    if (!maze.isWall(nextPosition)) {
+      return Optional.of(new Node(new Trajectory(currPosition, direction), node.cost() + 1000));
+    }
+    return Optional.empty();
   }
 }
