@@ -1,4 +1,5 @@
-package com.codenzasoft.advent2026
+package com.codenzasoft.advent2026.day1
+
 
 import spock.lang.Specification
 

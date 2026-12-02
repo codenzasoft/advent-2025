@@ -1,4 +1,4 @@
-package com.codenzasoft.advent2026;
+package com.codenzasoft.advent2026.day1;
 
 import com.codenzasoft.advent2025.PuzzleHelper;
 import java.util.Comparator;
