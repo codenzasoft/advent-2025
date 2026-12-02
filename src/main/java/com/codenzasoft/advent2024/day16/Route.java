@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public record Route(List<Trajectory> trajectories, int cost, boolean hasExit)
+public record Route(int id, List<Trajectory> trajectories, int cost, boolean hasExit)
     implements Comparable<Route> {
 
   public Route withExit(boolean hasExit) {
-    return new Route(trajectories, cost, hasExit);
+    return new Route(id, trajectories, cost, hasExit);
   }
 
   public Route addTrajectory(Trajectory trajectory) {
@@ -26,7 +26,7 @@ public record Route(List<Trajectory> trajectories, int cost, boolean hasExit)
     }
     final List<Trajectory> newTrajectories = new ArrayList<>(trajectories);
     newTrajectories.add(trajectory);
-    return new Route(List.copyOf(newTrajectories), nextCost, hasExit);
+    return new Route(id, List.copyOf(newTrajectories), nextCost, hasExit);
   }
 
   public boolean contains(Trajectory trajectory) {
@@ -47,7 +47,7 @@ public record Route(List<Trajectory> trajectories, int cost, boolean hasExit)
   }
 
   /**
-   * Adds the trajectory iff it follows the current trajectory or is a 90 degree turn from the
+   * Adds the trajectory iff it follows the current trajectory or is a 90-degree turn from the
    * current trajectory (in the same position).
    *
    * @param trajectory A {@link Trajectory} to add
@@ -56,7 +56,7 @@ public record Route(List<Trajectory> trajectories, int cost, boolean hasExit)
    */
   public Optional<Route> maybeAdd(final Trajectory trajectory) {
     if (trajectories().isEmpty()) {
-      return Optional.of(new Route(List.copyOf(trajectories), cost, hasExit));
+      return Optional.of(new Route(id, List.copyOf(trajectories), cost, hasExit));
     }
     final Trajectory prev = trajectories.getLast();
     if (prev.position().equals(trajectory.position())
@@ -64,13 +64,13 @@ public record Route(List<Trajectory> trajectories, int cost, boolean hasExit)
             || prev.heading().equals(trajectory.heading().turnRight()))) {
       final List<Trajectory> newTrajectories = new ArrayList<>(trajectories());
       newTrajectories.add(trajectory);
-      return Optional.of(new Route(List.copyOf(newTrajectories), cost + 1000, hasExit));
+      return Optional.of(new Route(id, List.copyOf(newTrajectories), cost + 1000, hasExit));
     }
     if (prev.position().move(prev.heading()).equals(trajectory.position())
         && trajectory.heading().equals(prev.heading())) {
       final List<Trajectory> newTrajectories = new ArrayList<>(trajectories());
       newTrajectories.add(trajectory);
-      return Optional.of(new Route(List.copyOf(newTrajectories), cost + 1, hasExit));
+      return Optional.of(new Route(id, List.copyOf(newTrajectories), cost + 1, hasExit));
     }
     return Optional.empty();
   }

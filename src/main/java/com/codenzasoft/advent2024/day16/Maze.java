@@ -64,7 +64,7 @@ public record Maze(
   }
 
   public String toString() {
-    return routeString(new Route(List.of(), 0, false));
+    return routeString(new Route(0, List.of(), 0, false));
   }
 
   public String routeString(final Route route) {
