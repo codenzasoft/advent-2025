@@ -32,4 +32,23 @@ public enum Color {
       return to - from;
     }
   }
+
+  public char character() {
+    return switch (this) {
+      case RED -> 'r';
+      case ORANGE -> 'o';
+      case YELLOW -> 'y';
+      case GREEN -> 'g';
+      case BLUE -> 'b';
+      case VIOLET -> 'v';
+    };
+  }
+
+  public Color prev() {
+    int prevOrdinal = ordinal() - 1;
+    if (prevOrdinal < 0) {
+      prevOrdinal = values().length - 1;
+    }
+    return values()[prevOrdinal];
+  }
 }
