@@ -21,7 +21,7 @@ public record SquareMap(int rowCount, int colCount, Set<Position> corners) {
     return new SquareMap(rowCount, colCount, corners);
   }
 
-  public List<Square> findAllSquares() {
+  public List<Square> findAllHorizontalSquares() {
     final List<Square> squares = new ArrayList<>();
     for (int row = 0; row < rowCount(); row++) {
       for (int col = 0; col < colCount(); col++) {

@@ -12,7 +12,7 @@ public class Day3 {
 
   public static int solvePart1(List<String> lines) {
     final SquareMap map = SquareMap.parse(lines);
-    final List<Square> squares = map.findAllSquares();
+    final List<Square> squares = map.findAllHorizontalSquares();
     return squares.size();
   }
 }

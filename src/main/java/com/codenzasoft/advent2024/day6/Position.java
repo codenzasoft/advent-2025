@@ -16,4 +16,16 @@ public record Position(int row, int col) implements Comparable<Position> {
     }
     return Integer.compare(this.row, o.row);
   }
+
+  public Position minus(final Position o) {
+    return new Position(row - o.row, col - o.col);
+  }
+
+  public Position plus(final Position o) {
+    return new Position(row + o.row, col + o.col);
+  }
+
+  public Position rotate90Clockwise() {
+    return new Position(col, -row);
+  }
 }
