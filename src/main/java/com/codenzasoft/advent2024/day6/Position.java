@@ -6,6 +6,10 @@ public record Position(int row, int col) implements Comparable<Position> {
     return new Position(row + direction.rowInc(), col + direction.colInc());
   }
 
+  public Position move(Direction direction, int length) {
+    return new Position(row + direction.rowInc() * length, col + direction.colInc() * length);
+  }
+
   public int compareTo(final Position o) {
     if (this.row == o.row) {
       return Integer.compare(this.col, o.col);
