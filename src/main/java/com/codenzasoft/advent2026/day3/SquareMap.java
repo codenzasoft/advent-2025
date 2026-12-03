@@ -42,6 +42,29 @@ public record SquareMap(int rowCount, int colCount, Set<Position> corners) {
     return squares;
   }
 
+  public List<Square> findAllSquares() {
+    final List<Square> squares = new ArrayList<>();
+    for (int row = 0; row < rowCount(); row++) {
+      for (int col = 0; col < colCount(); col++) {
+        final Position tl = new Position(row, col);
+        if (isCorner(tl)) {
+          for (int subRow = row; subRow < rowCount(); subRow++) {
+            for (int subcol = col + 1; subcol < colCount(); subcol++) {
+              final Position tr = new Position(subRow, subcol);
+              if (isCorner(tr)) {
+                final Square square = new Square(tl, tr);
+                if (isCorner(square.bottomLeft()) && isCorner(square.bottomRight())) {
+                  squares.add(square);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return squares;
+  }
+
   public boolean isCorner(Position position) {
     return corners().contains(position);
   }
