@@ -45,8 +45,8 @@ public record BarCode(String code) {
     } else if (colors.isEmpty()) {
       return String.valueOf(Color.BLUE.character());
     }
-    //    final Pattern pattern = Pattern.compile(getRegex());
-    final Pattern pattern = Pattern.compile("\\b(?=(\\w+?)\\1)\\w+\\b");
+
+    final Pattern pattern = Pattern.compile(getRegex());
     final int wildcardCount = getWildcardCount();
     String minPrefix = code();
 
@@ -57,7 +57,15 @@ public record BarCode(String code) {
     while (combinations.hasNext()) {
       final List<Color> substitution = combinations.next();
       final String barcode = withWildcardSubstitution(substitution);
-      final Matcher matcher = pattern.matcher(barcode);
+      final String suffix = getSuffixMatchingFirstChars(barcode);
+      String analyze;
+      if (suffix == null) {
+        analyze = barcode;
+      } else {
+        analyze = barcode.substring(0, barcode.length() - suffix.length());
+      }
+
+      final Matcher matcher = pattern.matcher(analyze);
       if (matcher.find()) {
         final String prefix = matcher.group(1);
         //        final String suffix = matcher.group(2);
@@ -79,12 +87,21 @@ public record BarCode(String code) {
     colorGroup.append(']');
 
     final StringBuilder regex = new StringBuilder();
-    return regex
-        .append("(")
-        .append(colorGroup)
-        .append("+)\\1+(")
-        .append(".")
-        .append("*)")
-        .toString();
+    return regex.append("^(").append(colorGroup).append("+?)\\1*$").toString();
+  }
+
+  public static String getSuffixMatchingFirstChars(final String code) {
+    List<String> matching = new ArrayList<>();
+    for (int index = 0; index < code.length() / 2; index++) {
+      final String suffix = code.substring(0, index + 1);
+      if (code.endsWith(suffix)) {
+        matching.add(suffix);
+      }
+    }
+    ;
+    if (matching.isEmpty()) {
+      return null;
+    }
+    return matching.getLast();
   }
 }

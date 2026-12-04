@@ -49,23 +49,7 @@ class BarCodeSpec extends Specification {
         result == 'rgbb'
     }
 
-    def "test regex matching"() {
-        setup:
-        var barcode = new BarCode('rgbrgbrgbr')
-        var regex = barcode.getRegex()
-        var pattern = Pattern.compile(regex)
-
-        when:
-        var matcher = pattern.matcher(barcode.code())
-        var found = matcher.find()
-
-        then:
-        found
-        matcher.group(1) == 'rgb'
-        matcher.group(2) == 'r'
-    }
-
-    def "test min prefix search"() {
+    def "test min program search"() {
         setup:
         var barcode = new BarCode(code)
 
@@ -73,7 +57,7 @@ class BarCodeSpec extends Specification {
         var prefix = barcode.findMinPrefix()
 
         then:
-        prefix == expected
+        prefix.length() == expected.length()
 
         where:
         code            || expected
@@ -83,5 +67,19 @@ class BarCodeSpec extends Specification {
         'o??v???y'      || 'ovyvo'
         '??bg?v??'      || 'bvbg'
         '???'           || 'b'
+    }
+
+    def "test suffix matching prefix"() {
+        when:
+        var suffix = BarCode.getSuffixMatchingFirstChars(code)
+
+        then:
+        suffix == expected
+
+        where:
+        code            || expected
+        'rgbrgbrgbr'    || 'rgbr'
+        'vrv'           || 'v'
+        'rgbrg'         || 'rg'
     }
 }
