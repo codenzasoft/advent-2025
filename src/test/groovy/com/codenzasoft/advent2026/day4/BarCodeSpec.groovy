@@ -54,7 +54,7 @@ class BarCodeSpec extends Specification {
         var barcode = new BarCode(code)
 
         when:
-        var prefix = barcode.findMinPrefix()
+        var prefix = barcode.findMinBucket()
 
         then:
         prefix.length() == expected.length()

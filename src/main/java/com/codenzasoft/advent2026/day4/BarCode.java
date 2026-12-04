@@ -8,6 +8,54 @@ import org.paukov.combinatorics3.Generator;
 
 public record BarCode(String code) {
 
+  public List<String> buckets(int size) {
+    final List<String> buckets = new ArrayList<>();
+    int index = 0;
+    while (index < code().length()) {
+      if (index + size > code().length()) {
+        buckets.add(code().substring(index));
+      } else {
+        buckets.add(code().substring(index, index + size));
+      }
+      index += size;
+    }
+    return buckets;
+  }
+
+  public String findMinBucket() {
+    for (int size = 1; size <= code().length(); size++) {
+      final List<String> buckets = buckets(size);
+      if (buckets.size() == 1) {
+        return buckets.getFirst();
+      }
+      final List<String> completeBuckets = buckets.subList(0, buckets.size() - 1);
+      final String firstBucket = completeBuckets.getFirst();
+      final String lastBucket = completeBuckets.getLast();
+      if (completeBuckets.stream().allMatch(bucket -> matches(firstBucket, bucket))) {
+        if (matches(firstBucket.substring(0, lastBucket.length()), lastBucket)) {
+          return firstBucket;
+        }
+      }
+    }
+    return code();
+  }
+
+  public boolean matches(final String seq1, final String seq2) {
+    if (seq1.length() != seq2.length()) {
+      return false;
+    }
+    for (int i = 0; i < seq1.length(); i++) {
+      final char c1 = seq1.charAt(i);
+      final char c2 = seq2.charAt(i);
+      if (c1 != c2) {
+        if (c1 != '?' && c2 != '?') {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   public Set<Color> getColors() {
     final Set<Color> colors = new HashSet<>();
     for (char c : code.toCharArray()) {
