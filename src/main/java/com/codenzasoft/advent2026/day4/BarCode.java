@@ -28,11 +28,18 @@ public record BarCode(String code) {
       if (buckets.size() == 1) {
         return buckets.getFirst();
       }
-      final List<String> completeBuckets = buckets.subList(0, buckets.size() - 1);
-      final String firstBucket = completeBuckets.getFirst();
-      final String lastBucket = completeBuckets.getLast();
-      if (completeBuckets.stream().allMatch(bucket -> matches(firstBucket, bucket))) {
-        if (matches(firstBucket.substring(0, lastBucket.length()), lastBucket)) {
+      final String firstBucket = buckets.getFirst();
+      for (int index = 0; index < firstBucket.length(); index++) {
+        final int finalIndex = index;
+        final List<String> toCompare =
+            buckets.stream().filter(b -> b.length() > finalIndex).toList();
+        long colors =
+            toCompare.stream()
+                .map(b -> b.charAt(finalIndex))
+                .filter(c -> c != '?')
+                .distinct()
+                .count();
+        if (colors == 1) {
           return firstBucket;
         }
       }
