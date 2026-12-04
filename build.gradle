@@ -27,6 +27,7 @@ dependencies {
             'com.github.dpaukov:combinatoricslib3:3.4.0',
             'gov.nist.math:jama:1.0.3',
             'org.la4j:la4j:0.6.0',
+            'com.github.dpaukov:combinatoricslib3:3.4.0'
     )
 
     testRuntimeOnly(
