@@ -25,39 +25,29 @@ public record BarCode(String code) {
   public String findMinBucket() {
     for (int size = 1; size <= code().length(); size++) {
       final List<String> buckets = buckets(size);
-      if (buckets.size() == 1) {
+      if (allBucketsEqual(buckets)) {
         return buckets.getFirst();
-      }
-      final String firstBucket = buckets.getFirst();
-      for (int index = 0; index < firstBucket.length(); index++) {
-        final int finalIndex = index;
-        final List<String> toCompare =
-            buckets.stream().filter(b -> b.length() > finalIndex).toList();
-        long colors =
-            toCompare.stream()
-                .map(b -> b.charAt(finalIndex))
-                .filter(c -> c != '?')
-                .distinct()
-                .count();
-        if (colors == 1) {
-          return firstBucket;
-        }
       }
     }
     return code();
   }
 
-  public boolean matches(final String seq1, final String seq2) {
-    if (seq1.length() != seq2.length()) {
-      return false;
+  private boolean allBucketsEqual(final List<String> buckets) {
+    if (buckets.size() == 1) {
+      return true;
     }
-    for (int i = 0; i < seq1.length(); i++) {
-      final char c1 = seq1.charAt(i);
-      final char c2 = seq2.charAt(i);
-      if (c1 != c2) {
-        if (c1 != '?' && c2 != '?') {
-          return false;
-        }
+    final int bucketLength = buckets.getFirst().length();
+    for (int index = 0; index < bucketLength; index++) {
+      final int finalIndex = index;
+      final List<String> toCompare = buckets.stream().filter(b -> b.length() > finalIndex).toList();
+      long colors =
+          toCompare.stream()
+              .map(b -> b.charAt(finalIndex))
+              .filter(c -> c != '?')
+              .distinct()
+              .count();
+      if (colors > 1) {
+        return false;
       }
     }
     return true;
