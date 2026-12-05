@@ -15,26 +15,39 @@ public class Day5 {
     final List<Button> buttons = Button.parse(input);
     final Set<Long> distinctValues = new HashSet<>();
 
-    // single buttons
-    distinctValues.addAll(distinctValues(buttons, 1));
-
-    // Iterate over button permutations of size 2
-    distinctValues.addAll(distinctValues(buttons, 2));
-
-    // Iterate over button permutations of size 3
-    distinctValues.addAll(distinctValues(buttons, 3));
+    for (int choose = 1; choose <= 3; choose++) {
+      distinctValues.addAll(distinctValues(buttons, choose, Long.MAX_VALUE));
+    }
 
     return distinctValues.stream().mapToLong(l -> l).sum();
   }
 
-  public static Set<Long> distinctValues(final List<Button> buttons, final int choose) {
+  public static long solvePart2(String input) {
+    final List<Button> buttons = Button.parse(input);
+    final Set<Long> distinctValues = new HashSet<>();
+
+    int choose = 0;
+    boolean additions = true;
+    while (additions) {
+      choose++;
+      final int before = distinctValues.size();
+      distinctValues.addAll(distinctValues(buttons, choose, 9999));
+      final int after = distinctValues.size();
+      System.out.println("Choose: " + choose + " before: " + before + " after: " + after);
+      additions = distinctValues.size() > before;
+    }
+
+    return distinctValues.stream().mapToLong(l -> l).sum();
+  }
+
+  public static Set<Long> distinctValues(final List<Button> buttons, final int choose, long limit) {
     final Set<Long> distinctValues = new HashSet<>();
     final Iterator<List<Button>> combinations =
         Generator.permutation(buttons).withRepetitions(choose).iterator();
     while (combinations.hasNext()) {
       final List<Button> combination = combinations.next();
-      final Long result = apply(0, combination);
-      distinctValues.add(result);
+      final Optional<Long> result = applyWithLimit(0, combination, limit);
+      result.ifPresent(distinctValues::add);
     }
     return distinctValues;
   }
@@ -45,5 +58,17 @@ public class Day5 {
       result = button.apply(result);
     }
     return result;
+  }
+
+  public static Optional<Long> applyWithLimit(
+      final long value, final List<Button> buttons, final long limit) {
+    long result = value;
+    for (Button button : buttons) {
+      result = button.apply(result);
+      if (result > limit) {
+        return Optional.empty();
+      }
+    }
+    return Optional.of(result);
   }
 }
