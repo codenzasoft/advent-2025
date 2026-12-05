@@ -9,6 +9,7 @@ public class Day5 {
   public static void main(String[] args) {
     List<String> lines = PuzzleHelper.getInputLines("2026/input-day-5.txt");
     System.out.println("The answer to part 1 is: " + Day5.solvePart1(lines.getFirst()));
+    System.out.println("The answer to part 2 is: " + Day5.solvePart2(lines.getFirst()));
   }
 
   public static long solvePart1(String input) {
@@ -25,18 +26,7 @@ public class Day5 {
   public static long solvePart2(String input) {
     final List<Button> buttons = Button.parse(input);
     final Set<Long> distinctValues = new HashSet<>();
-
-    int choose = 0;
-    boolean additions = true;
-    while (additions) {
-      choose++;
-      final int before = distinctValues.size();
-      distinctValues.addAll(distinctValues(buttons, choose, 9999));
-      final int after = distinctValues.size();
-      System.out.println("Choose: " + choose + " before: " + before + " after: " + after);
-      additions = distinctValues.size() > before;
-    }
-
+    search(0, buttons, distinctValues, 9999L);
     return distinctValues.stream().mapToLong(l -> l).sum();
   }
 
@@ -70,5 +60,22 @@ public class Day5 {
       }
     }
     return Optional.of(result);
+  }
+
+  public static void search(
+      final long value,
+      final List<Button> buttons,
+      final Set<Long> distinctValues,
+      final long limit) {
+    if (value > limit) {
+      return;
+    }
+    if (distinctValues.contains(value)) {
+      return;
+    }
+    distinctValues.add(value);
+    for (final Button button : buttons) {
+      search(button.apply(value), buttons, distinctValues, limit);
+    }
   }
 }

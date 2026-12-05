@@ -15,4 +15,15 @@ class Day5Spec extends Specification {
         result == 4268
     }
 
+    def "test part 2"() {
+        setup:
+        var input = '[9] [*9] [/2] [1->9] [oct] [bksp]'
+
+        when:
+        var result = Day5.solvePart2(input)
+
+        then:
+        result == 35332647
+    }
+
 }
