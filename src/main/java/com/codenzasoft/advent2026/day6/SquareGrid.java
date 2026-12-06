@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 public class SquareGrid<T> {
 
   private final int size;
-  private Position centre;
+  private final Position centre;
   private final Map<Position, T> grid = new HashMap<>();
 
   public SquareGrid(Position centre, int size) {
@@ -45,48 +45,49 @@ public class SquareGrid<T> {
 
   public SquareGrid<T> rotate90Clockwise() {
     final SquareGrid<T> rotated = new SquareGrid<>(centre, size);
-    for (int row = 0; row < size; row++) {
-      for (int col = 0; col < size; col++) {
-        final Position p = new Position(row, col);
-        final int deltaR = p.row() - centre.row();
-        final int deltaC = p.col() - centre.col();
-        final T data = get(p);
-        final Position pr = new Position(centre.row() + deltaC, centre.col() - deltaR);
-        rotated.add(pr, data);
-      }
+    for (Map.Entry<Position, T> entry : grid.entrySet()) {
+      final Position p = entry.getKey();
+      final int deltaR = p.row() - centre.row();
+      final int deltaC = p.col() - centre.col();
+      final T data = get(p);
+      final Position pr = new Position(centre.row() + deltaC, centre.col() - deltaR);
+      rotated.add(pr, data);
     }
     return rotated;
   }
 
   public SquareGrid<T> flipHorizontal() {
     final SquareGrid<T> rotated = new SquareGrid<>(centre, size);
-    for (int row = 0; row < size; row++) {
-      for (int col = 0; col < size; col++) {
-        final Position p = new Position(row, col);
-        final int deltaR = p.row() - centre.row();
-        final T data = get(p);
-        final Position pr = new Position(centre.row() - deltaR, p.col());
-        rotated.add(pr, data);
-      }
+    for (Map.Entry<Position, T> entry : grid.entrySet()) {
+      final Position p = entry.getKey();
+      final int deltaR = p.row() - centre.row();
+      final T data = get(p);
+      final Position pr = new Position(centre.row() - deltaR, p.col());
+      rotated.add(pr, data);
     }
     return rotated;
   }
 
   public SquareGrid<T> flipVertical() {
     final SquareGrid<T> rotated = new SquareGrid<>(centre, size);
-    for (int row = 0; row < size; row++) {
-      for (int col = 0; col < size; col++) {
-        final Position p = new Position(row, col);
-        final int deltaC = p.col() - centre.col();
-        final T data = get(p);
-        final Position pr = new Position(p.row(), centre.col() - deltaC);
-        rotated.add(pr, data);
-      }
+    for (Map.Entry<Position, T> entry : grid.entrySet()) {
+      final Position p = entry.getKey();
+      final int deltaC = p.col() - centre.col();
+      final T data = get(p);
+      final Position pr = new Position(p.row(), centre.col() - deltaC);
+      rotated.add(pr, data);
     }
     return rotated;
   }
 
-  private Position findPosition(final T data) {
+  public SquareGrid<T> move(final Position newCentre) {
+    final SquareGrid<T> moved = new SquareGrid<>(newCentre, size);
+    final Position delta = newCentre.minus(centre);
+    grid.forEach((key, value) -> moved.add(key.plus(delta), value));
+    return moved;
+  }
+
+  public Position findPosition(final T data) {
     return grid.entrySet().stream()
         .filter(entry -> entry.getValue().equals(data))
         .findFirst()
@@ -94,7 +95,22 @@ public class SquareGrid<T> {
         .orElse(null);
   }
 
-  public void reorient(final Map<T, Position> anchors) {
+  public SquareGrid<T> reorient(final Map<T, Position> anchors) {
+    final Position otherCentre = findCentre(anchors);
+    final Map<T, Position> desiredVectorsFromCentre =
+        anchors.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().minus(otherCentre)));
+    final SquareGrid<T> moved = move(otherCentre).rotate90Clockwise().flipHorizontal();
+    final Map<T, Position> currentLocations =
+        anchors.keySet().stream().collect(Collectors.toMap(i -> i, moved::findPosition));
+    final Map<T, Position> vectorsFromCentre =
+        currentLocations.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().minus(moved.centre)));
+
+    return moved;
+  }
+
+  public Position findCentre(final Map<T, Position> anchors) {
     final Map<T, Position> currentLocations =
         anchors.keySet().stream().collect(Collectors.toMap(i -> i, this::findPosition));
     final Map<T, Position> vectorsFromCentre =
@@ -113,13 +129,8 @@ public class SquareGrid<T> {
     final GridTrilateration.GridPoint gp1 = anchors.get(k1).toGridPoint();
     final GridTrilateration.GridPoint gp2 = anchors.get(k2).toGridPoint();
 
-    final Position otherCentre =
-        GridTrilateration.findCenter(
-                gp0, hypotenuses.get(k0), gp1, hypotenuses.get(k1), gp2, hypotenuses.get(k2))
-            .toPosition();
-    final Map<T, Position> desiredVectorsFromCentre =
-        anchors.entrySet().stream()
-            .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().minus(otherCentre)));
-    System.out.println("Desired vectors from centre: " + desiredVectorsFromCentre);
+    return GridTrilateration.findCenter(
+            gp0, hypotenuses.get(k0), gp1, hypotenuses.get(k1), gp2, hypotenuses.get(k2))
+        .toPosition();
   }
 }

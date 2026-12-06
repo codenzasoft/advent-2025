@@ -21,12 +21,13 @@ public class Day6 {
     return Connection.findCenter(graph).orElse(-1);
   }
 
-  public static int solvePart2(List<String> lines) {
+  public static Position solvePart2(List<String> lines) {
     final List<Connection> connections = Connection.parse(lines);
     final Graph<Integer, DefaultEdge> graph = Connection.toGraph(connections);
     final SquareGrid<Integer> grid = Connection.buildSquareGrid(graph);
-    grid.reorient(
-        Map.of(1, new Position(47, 30), 2, new Position(29, 59), 3, new Position(56, 35)));
-    return -1;
+    final SquareGrid<Integer> oriented =
+        grid.reorient(
+            Map.of(1, new Position(47, 30), 2, new Position(29, 59), 3, new Position(56, 35)));
+    return oriented.findPosition(2026);
   }
 }
