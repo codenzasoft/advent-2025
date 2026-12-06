@@ -1,5 +1,7 @@
 package com.codenzasoft.advent2024.day6;
 
+import com.codenzasoft.advent2026.day6.GridTrilateration;
+
 public record Position(int row, int col) implements Comparable<Position> {
 
   public Position move(Direction direction) {
@@ -27,5 +29,13 @@ public record Position(int row, int col) implements Comparable<Position> {
 
   public Position rotate90Clockwise() {
     return new Position(col, -row);
+  }
+
+  public double hypotenuseLength() {
+    return Math.sqrt(row * row + col * col);
+  }
+
+  public GridTrilateration.GridPoint toGridPoint() {
+    return new GridTrilateration.GridPoint(row, col);
   }
 }

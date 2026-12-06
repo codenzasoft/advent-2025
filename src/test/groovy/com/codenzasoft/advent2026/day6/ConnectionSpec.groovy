@@ -21,7 +21,22 @@ class ConnectionSpec extends Specification {
 
         when:
         var grid = Connection.buildSquareGrid(graph)
+        var r90 = grid.rotate90Clockwise()
+        var r180 = r90.rotate90Clockwise()
+        var r270 = r180.rotate90Clockwise()
+        var flipV = r270.flipVertical()
+        var flipH = r270.flipHorizontal()
         println(grid)
+        println()
+        println(r90)
+        println()
+        println(r180)
+        println()
+        println(r270)
+        println()
+        println(flipV)
+        println()
+        println(flipH)
 
         then:
         grid.size() == 3

@@ -93,7 +93,8 @@ public record Connection(int from, int to) {
     final GraphPath<Integer, DefaultEdge> leftSide = paths.get(1);
     final GraphPath<Integer, DefaultEdge> rightSide =
         getShortestPath(graph, topRightCorner, bottomRightCorner);
-    final SquareGrid<Integer> grid = new SquareGrid<>(sideLength);
+    final Position centre = new Position(sideLength / 2, sideLength / 2);
+    final SquareGrid<Integer> grid = new SquareGrid<>(centre, sideLength);
     for (int row = 0; row < sideLength; row++) {
       final int from = leftSide.getVertexList().get(row);
       final int to = rightSide.getVertexList().get(row);
