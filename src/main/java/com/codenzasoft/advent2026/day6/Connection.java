@@ -1,13 +1,13 @@
 package com.codenzasoft.advent2026.day6;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import com.codenzasoft.advent2024.day6.Position;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jgrapht.Graph;
+import org.jgrapht.GraphPath;
 import org.jgrapht.Graphs;
+import org.jgrapht.alg.shortestpath.BFSShortestPath;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.SimpleGraph;
 
@@ -67,5 +67,41 @@ public record Connection(int from, int to) {
 
   private static Map<Integer, List<Integer>> getDegrees(final Graph<Integer, DefaultEdge> graph) {
     return graph.vertexSet().stream().collect(Collectors.groupingBy(graph::degreeOf));
+  }
+
+  public static List<Integer> findCorners(final Graph<Integer, DefaultEdge> graph) {
+    final Map<Integer, List<Integer>> degrees = getDegrees(graph);
+    return degrees.getOrDefault(2, List.of());
+  }
+
+  public static GraphPath<Integer, DefaultEdge> getShortestPath(
+      final Graph<Integer, DefaultEdge> graph, final int from, final int to) {
+    return BFSShortestPath.findPathBetween(graph, from, to);
+  }
+
+  public static SquareGrid<Integer> buildSquareGrid(final Graph<Integer, DefaultEdge> graph) {
+    final List<Integer> corners = findCorners(graph);
+    final Integer anchor = corners.removeFirst();
+    final List<GraphPath<Integer, DefaultEdge>> paths =
+        corners.stream()
+            .map(c -> getShortestPath(graph, anchor, c))
+            .sorted(Comparator.comparing(GraphPath::getLength))
+            .toList();
+    final int sideLength = paths.getFirst().getLength() + 1;
+    final Integer topRightCorner = paths.getFirst().getEndVertex();
+    final Integer bottomRightCorner = paths.get(2).getEndVertex();
+    final GraphPath<Integer, DefaultEdge> leftSide = paths.get(1);
+    final GraphPath<Integer, DefaultEdge> rightSide =
+        getShortestPath(graph, topRightCorner, bottomRightCorner);
+    final SquareGrid<Integer> grid = new SquareGrid<>(sideLength);
+    for (int row = 0; row < sideLength; row++) {
+      final int from = leftSide.getVertexList().get(row);
+      final int to = rightSide.getVertexList().get(row);
+      final GraphPath<Integer, DefaultEdge> path = getShortestPath(graph, from, to);
+      for (int col = 0; col < sideLength; col++) {
+        grid.add(new Position(row, col), path.getVertexList().get(col));
+      }
+    }
+    return grid;
   }
 }
