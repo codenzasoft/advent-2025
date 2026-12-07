@@ -1,6 +1,6 @@
 package com.codenzasoft.advent2024.day8
 
-import com.codenzasoft.advent2025.day9.Point
+
 import spock.lang.Specification
 
 class Day8Spec extends Specification {
@@ -34,7 +34,7 @@ class Day8Spec extends Specification {
     def "test computing all points on a line"() {
         setup:
         var map = new CityMap(10, 8, List.of())
-        var line = new Line(new Position(1,1), new Position(3,3))
+        var line = new Line(new Coordinates(1,1), new Coordinates(3,3))
 
         when:
         var result = line.getExtendedPointsWithin(map)

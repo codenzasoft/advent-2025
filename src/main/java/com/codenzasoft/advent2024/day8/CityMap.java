@@ -17,7 +17,7 @@ public record CityMap(int width, int height, List<Antenna> antennas) {
       for (int j = 0; j < cols; j++) {
         final String col = String.valueOf(row.charAt(j));
         if (!col.equals(".")) {
-          antennas.add(new Antenna(col, new Position(i, j)));
+          antennas.add(new Antenna(col, new Coordinates(i, j)));
         }
       }
     }
@@ -28,7 +28,7 @@ public record CityMap(int width, int height, List<Antenna> antennas) {
     return antennas().stream().collect(Collectors.groupingBy(Antenna::frequency));
   }
 
-  public boolean contains(final Position position) {
+  public boolean contains(final Coordinates position) {
     return contains(position.x(), position.y());
   }
 

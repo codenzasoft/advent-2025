@@ -3,22 +3,22 @@ package com.codenzasoft.advent2024.day8;
 import java.util.ArrayList;
 import java.util.List;
 
-public record Line(Position from, Position to) {
+public record Line(Coordinates from, Coordinates to) {
 
-  public Position getDifference() {
+  public Coordinates getDifference() {
     return to.subtract(from);
   }
 
   public Line getAntinodes() {
-    final Position difference = getDifference();
+    final Coordinates difference = getDifference();
     return new Line(from.subtract(difference), to.add(difference));
   }
 
-  public List<Position> getExtendedPointsWithin(final CityMap map) {
-    final Position increment = getDifference();
-    //    final Position increment = difference.getLowestCommonFactor();
-    final List<Position> result = new ArrayList<>();
-    Position position = from();
+  public List<Coordinates> getExtendedPointsWithin(final CityMap map) {
+    final Coordinates increment = getDifference();
+    //    final Coordinates increment = difference.getLowestCommonFactor();
+    final List<Coordinates> result = new ArrayList<>();
+    Coordinates position = from();
     while (map.contains(position)) {
       result.add(position);
       position = position.add(increment);

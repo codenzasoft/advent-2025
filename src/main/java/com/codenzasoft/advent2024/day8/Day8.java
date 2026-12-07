@@ -17,7 +17,7 @@ public class Day8 {
 
   public long solvePart1(final List<String> input) {
     final CityMap map = CityMap.parse(input);
-    final List<Position> antiNodes = new ArrayList<>();
+    final List<Coordinates> antiNodes = new ArrayList<>();
     final Map<String, List<Antenna>> groups = map.getFrequencyGroups();
     for (Map.Entry<String, List<Antenna>> group : groups.entrySet()) {
       final List<Antenna> antennas = group.getValue();
@@ -37,7 +37,7 @@ public class Day8 {
 
   public long solvePart2(final List<String> input) {
     final CityMap map = CityMap.parse(input);
-    final List<Position> antiNodes = new ArrayList<>();
+    final List<Coordinates> antiNodes = new ArrayList<>();
     final Map<String, List<Antenna>> groups = map.getFrequencyGroups();
     for (Map.Entry<String, List<Antenna>> group : groups.entrySet()) {
       final List<Antenna> antennas = group.getValue();
