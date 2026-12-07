@@ -1,18 +1,21 @@
 package com.codenzasoft.advent2026.day7;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ShovelMap {
 
-  final Map<String, List<MapInstruction>> instructions;
+  Map<String, List<MapInstruction>> instructions;
   final Map<String, Coordinates> knownCoordinates = new HashMap<>();
+  final Set<String> searching = new HashSet<>();
 
   public ShovelMap(List<MapInstruction> instructions) {
     this.instructions = instructions.stream().collect(Collectors.groupingBy(MapInstruction::id));
+  }
+
+  public List<MapInstruction> getInstructions() {
+    return instructions.values().stream().flatMap(List::stream).collect(Collectors.toList());
   }
 
   public static List<MapInstruction> parse(List<String> input) {
@@ -41,8 +44,45 @@ public class ShovelMap {
     return result;
   }
 
+  public static List<MapInstruction> flatten(final List<MapInstruction> input) {
+    final Map<Object, List<MapInstruction>> maybeDups =
+        input.stream().collect(Collectors.groupingBy(MapInstruction::destinationKey));
+    final Map<Object, List<MapInstruction>> dups =
+        maybeDups.entrySet().stream()
+            .filter(entry -> entry.getValue().size() > 1)
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    final int[] sizes = dups.values().stream().mapToInt(Collection::size).distinct().toArray();
+    if (sizes.length != 1 && sizes[0] != 2) {
+      throw new IllegalStateException("unexpected");
+    }
+    final Map<String, String> equivalent =
+        dups.values().stream()
+            .collect(Collectors.toMap(pair -> pair.getFirst().id(), pair -> pair.getLast().id()));
+    Set<MapInstruction> flattened = new HashSet<>(input);
+    for (Map.Entry<String, String> entry : equivalent.entrySet()) {
+      final String key = entry.getKey();
+      final String equivalentKey = entry.getValue();
+      flattened =
+          flattened.stream().map(i -> i.replaceId(key, equivalentKey)).collect(Collectors.toSet());
+    }
+    return flattened.stream().toList();
+  }
+
+  // may not be prudent
+  public static List<MapInstruction> flattenKnownCoordinates(final List<MapInstruction> input) {
+    final Map<String, Coordinates> knownCoordinates =
+        input.stream()
+            .filter(i -> i instanceof Coordinates)
+            .map(i -> (Coordinates) i)
+            .collect(Collectors.toMap(Coordinates::id, i -> i));
+    final List<MapInstruction> unknownCoordinates =
+        input.stream().filter(i -> !knownCoordinates.containsKey(i.id())).toList();
+    return Stream.concat(knownCoordinates.values().stream(), unknownCoordinates.stream()).toList();
+  }
+
   public void setKnownCoordinates(Coordinates coordinates) {
     knownCoordinates.put(coordinates.id(), coordinates);
+    System.out.println("Known coordinates for: " + coordinates.id());
   }
 
   public Coordinates find(final String locationId) {
@@ -50,11 +90,56 @@ public class ShovelMap {
     if (known != null) {
       return known;
     }
-    final List<MapInstruction> instruction = instructions.getOrDefault(locationId, List.of());
-    if (instruction.isEmpty()) {
-      System.out.println("Unknown location " + locationId);
+    if (searching.contains(locationId)) {
+      // cycle
+      System.out.println("Cycle searching for: " + locationId);
       return null;
     }
-    return instruction.getFirst().findCoordinates(this);
+    try {
+      searching.add(locationId);
+      List<MapInstruction> list = instructions.getOrDefault(locationId, List.of());
+      if (list.isEmpty()) {
+        System.out.println("Unknown location " + locationId);
+        final List<MapInstruction> operandList =
+            instructions.values().stream()
+                .flatMap(Collection::stream)
+                .filter(i -> i.isOperand(locationId))
+                .toList();
+        for (MapInstruction instruction : operandList) {
+          final Coordinates coordinates = instruction.findOperandCoordinates(this, locationId);
+          if (coordinates != null) {
+            setKnownCoordinates(coordinates);
+            return coordinates;
+          }
+        }
+      } else {
+        for (final MapInstruction instruction : list) {
+          final Coordinates coordinates = instruction.findCoordinates(this);
+          if (coordinates != null) {
+            setKnownCoordinates(coordinates);
+            return coordinates;
+          }
+        }
+      }
+      return null;
+    } finally {
+      searching.remove(locationId);
+    }
+  }
+
+  private void removeInstruction(final MapInstruction instruction) {
+    final List<MapInstruction> updated =
+        instructions.values().stream()
+            .flatMap(Collection::stream)
+            .filter(i -> !i.equals(instruction))
+            .toList();
+    this.instructions = updated.stream().collect(Collectors.groupingBy(MapInstruction::id));
+  }
+
+  private void addInstruction(final MapInstruction instruction) {
+    this.instructions =
+        Stream.concat(
+                instructions.values().stream().flatMap(Collection::stream), Stream.of(instruction))
+            .collect(Collectors.groupingBy(MapInstruction::id));
   }
 }
