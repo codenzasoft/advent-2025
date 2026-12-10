@@ -88,28 +88,38 @@ public record MainBoard(
       return Set.of();
     }
     final Set<Connection> openConnections = new HashSet<>();
-    if (isOpen(position, Direction.UP, Connection.BOTTOM)) {
-      openConnections.add(Connection.TOP);
-    }
-    if (isOpen(position, Direction.DOWN, Connection.TOP)) {
-      openConnections.add(Connection.BOTTOM);
-    }
-    if (isOpen(position, Direction.LEFT, Connection.RIGHT)) {
-      openConnections.add(Connection.LEFT);
-    }
-    if (isOpen(position, Direction.RIGHT, Connection.LEFT)) {
-      openConnections.add(Connection.RIGHT);
+    for (final Direction direction : Direction.values()) {
+      addConnectionIfOpen(position, direction, openConnections);
     }
     return openConnections;
   }
 
-  public boolean isOpen(
-      final Position position, final Direction direction, final Connection connection) {
+  private Connection getConnectionInDirection(final Direction direction) {
+    return switch (direction) {
+      case UP -> Connection.TOP;
+      case DOWN -> Connection.BOTTOM;
+      case LEFT -> Connection.LEFT;
+      case RIGHT -> Connection.RIGHT;
+    };
+  }
+
+  public void addConnectionIfOpen(
+      final Position position, final Direction direction, final Set<Connection> connections) {
+    if (isOpen(position, direction)) {
+      connections.add(getConnectionInDirection(direction));
+    }
+  }
+
+  public boolean isOpen(final Position position, final Direction direction) {
     final Position candidate = position.move(direction);
     if (isContained(candidate)) {
       if (!isObstacle(candidate)) {
         final Optional<Trace> trace = getTrace(candidate);
-        return trace.map(value -> value.getConnections().contains(connection)).orElse(true);
+        return trace
+            .map(
+                value ->
+                    value.getConnections().contains(getConnectionInDirection(direction).opposite()))
+            .orElse(true);
       }
     }
     return false;
