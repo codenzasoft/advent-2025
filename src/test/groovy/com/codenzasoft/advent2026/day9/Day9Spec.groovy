@@ -1,8 +1,6 @@
-package com.codenzasoft.advent2026
+package com.codenzasoft.advent2026.day9
 
 import com.codenzasoft.advent2024.day6.Position
-import com.codenzasoft.advent2026.day9.BoardAnalyzer
-import com.codenzasoft.advent2026.day9.MainBoard
 import spock.lang.Specification
 
 class Day9Spec extends Specification {
