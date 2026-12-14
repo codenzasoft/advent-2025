@@ -26,10 +26,10 @@ public record Region(
     if (!current.isEmpty()) {
       groups.add(current);
     }
-    return groups.stream().map(Region::paeseRegion).toList();
+    return groups.stream().map(Region::parseRegion).toList();
   }
 
-  public static Region paeseRegion(List<String> lines) {
+  public static Region parseRegion(List<String> lines) {
     final int rows = lines.size();
     final int cols = lines.getFirst().length();
     final Set<Position> crystals = new HashSet<>();
@@ -78,6 +78,12 @@ public record Region(
     return searchPathLengths(start).stream().mapToInt(i -> i).max().orElse(0);
   }
 
+  public List<Path> buildShortestPaths(Position start) {
+    final List<Path> paths = new ArrayList<>();
+    buildPaths(start, paths, Path.with(start), new HashSet<>());
+    return paths;
+  }
+
   public List<Integer> searchPathLengths(final Position start) {
     final List<Integer> result = new ArrayList<>();
     searchForShelter(start, result, 0, new HashSet<>());
@@ -103,5 +109,33 @@ public record Region(
     for (final Direction direction : Direction.values()) {
       searchForShelter(position.move(direction), depths, depth + 1, visited);
     }
+  }
+
+  private void buildPaths(
+      final Position position,
+      final List<Path> paths,
+      final Path path,
+      final Set<Position> visited) {
+    if (visited.contains(position)) {
+      return;
+    }
+    visited.add(position);
+    if (isCrystal(position)) {
+      return;
+    }
+    if (isShelter(position)) {
+      if (paths.isEmpty() || path.length() <= minPathLength(paths)) {
+        paths.add(path);
+      }
+      return;
+    }
+    for (final Direction direction : Direction.values()) {
+      final Position nextPosition = position.move(direction);
+      buildPaths(nextPosition, paths, path.add(nextPosition), visited);
+    }
+  }
+
+  private int minPathLength(final List<Path> paths) {
+    return paths.stream().mapToInt(Path::length).min().orElse(0);
   }
 }

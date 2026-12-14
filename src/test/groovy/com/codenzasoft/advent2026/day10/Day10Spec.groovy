@@ -50,5 +50,11 @@ class Day10Spec extends Specification {
         r1.sumShortestPaths() == 28
         Day10.solvePart1(lines) == 48384
 
+        when:
+        var paths = r1.buildShortestPaths(new Position(1,1))
+
+        then:
+        paths.size() == 1
+        paths.getFirst().length() == 9
     }
 }
