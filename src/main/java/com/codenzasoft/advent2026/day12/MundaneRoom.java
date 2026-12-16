@@ -1,0 +1,103 @@
+package com.codenzasoft.advent2026.day12;
+
+import com.codenzasoft.advent2024.day6.Direction;
+import com.codenzasoft.advent2024.day6.Position;
+import com.codenzasoft.advent2026.day10.Path;
+import java.util.*;
+
+public record MundaneRoom(char id, int rows, int cols, Set<Position> walls) {
+
+  public static MundaneRoom parse(char id, List<String> input) {
+    final int rows = input.size();
+    final int cols = input.getFirst().length();
+    Set<Position> walls = new HashSet<>();
+    for (int i = 0; i < rows; i++) {
+      String line = input.get(i);
+      for (int j = 0; j < cols; j++) {
+        final Position position = new Position(i, j);
+        if (line.charAt(j) == '#') {
+          walls.add(position);
+        }
+      }
+    }
+    return new MundaneRoom(id, rows, cols, walls);
+  }
+
+  public boolean isWall(Position position) {
+    return walls.contains(position);
+  }
+
+  public boolean isContained(Position position) {
+    return position.row() >= 0
+        && position.row() < rows
+        && position.col() >= 0
+        && position.col() < cols;
+  }
+
+  public Map<Side, Position> getDoors() {
+    final Map<Side, Position> doors = new HashMap<>();
+    for (Side side : Side.values()) {
+      doors.put(side, findDoor(side));
+    }
+    return doors;
+  }
+
+  public Optional<Path> findShortestPath(Position start, Position end) {
+    final List<Path> paths = new ArrayList<>();
+    buildPaths(start, paths, Path.with(start), new HashSet<>(), end);
+    if (paths.isEmpty()) {
+      return Optional.empty();
+    }
+    paths.sort(Comparator.comparing(Path::length));
+    return Optional.of(paths.getFirst());
+  }
+
+  private void buildPaths(
+      final Position position,
+      final List<Path> paths,
+      final Path path,
+      final Set<Position> visited,
+      final Position end) {
+    if (visited.contains(position)) {
+      return;
+    }
+    visited.add(position);
+    if (isWall(position)) {
+      return;
+    }
+    if (end.equals(position)) {
+      paths.add(path);
+      return;
+    }
+    for (final Direction direction : Direction.values()) {
+      final Position nextPosition = position.move(direction);
+      if (isContained(nextPosition)) {
+        buildPaths(nextPosition, paths, path.add(nextPosition), visited, end);
+      }
+    }
+  }
+
+  private Position findDoor(Side side) {
+    switch (side) {
+      case LEFT:
+      case RIGHT:
+        int col = (side == Side.LEFT) ? 0 : cols - 1;
+        for (int row = 0; row < rows; row++) {
+          final Position position = new Position(row, col);
+          if (!walls.contains(position)) {
+            return position;
+          }
+        }
+      case TOP:
+      case BOTTOM:
+        int row = (side == Side.TOP) ? 0 : rows - 1;
+        for (col = 0; col < cols; col++) {
+          final Position position = new Position(row, col);
+          if (!walls.contains(position)) {
+            return position;
+          }
+        }
+    }
+    return null;
+  }
+}

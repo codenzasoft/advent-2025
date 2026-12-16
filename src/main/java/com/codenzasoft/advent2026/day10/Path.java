@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public record Path(List<Position> positions) {
+public record Path(List<Position> positions) implements Comparable<Path> {
 
   public static Path with(final Position position) {
     return new Path(List.of(position));
@@ -19,5 +19,10 @@ public record Path(List<Position> positions) {
 
   public int length() {
     return positions.size();
+  }
+
+  @Override
+  public int compareTo(Path o) {
+    return Integer.compare(length(), o.length());
   }
 }
