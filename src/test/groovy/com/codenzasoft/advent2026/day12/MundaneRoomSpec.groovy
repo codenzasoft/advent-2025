@@ -46,5 +46,27 @@ class MundaneRoomSpec extends Specification {
         path.isPresent()
         path.get().length() == 5
 
+        when:
+        var crossings = room.findCrossings()
+
+        then:
+        crossings.size() == 5
+    }
+
+    def "test room without crossings"() {
+        setup:
+        var lines = [
+                "##.##",
+                "###.#",
+                "..#..",
+                "#.###",
+                "##.##"
+        ]
+
+        when:
+        var room = MundaneRoom.parse('9' as char, lines)
+
+        then:
+        room.findCrossings().isEmpty()
     }
 }
