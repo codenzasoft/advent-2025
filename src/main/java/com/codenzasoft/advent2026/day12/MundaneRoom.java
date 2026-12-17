@@ -5,9 +5,9 @@ import com.codenzasoft.advent2024.day6.Position;
 import com.codenzasoft.advent2026.day10.Path;
 import java.util.*;
 
-public record MundaneRoom(char id, int rows, int cols, Set<Position> walls) {
+public record MundaneRoom(int rows, int cols, Set<Position> walls, Map<Side, Position> doors) {
 
-  public static MundaneRoom parse(char id, List<String> input) {
+  public static MundaneRoom parse(List<String> input) {
     final int rows = input.size();
     final int cols = input.getFirst().length();
     Set<Position> walls = new HashSet<>();
@@ -20,7 +20,11 @@ public record MundaneRoom(char id, int rows, int cols, Set<Position> walls) {
         }
       }
     }
-    return new MundaneRoom(id, rows, cols, walls);
+    final Map<Side, Position> doors = new HashMap<>();
+    for (Side side : Side.values()) {
+      doors.put(side, findDoor(side, rows, cols, walls));
+    }
+    return new MundaneRoom(rows, cols, walls, doors);
   }
 
   public boolean isWall(Position position) {
@@ -34,14 +38,6 @@ public record MundaneRoom(char id, int rows, int cols, Set<Position> walls) {
         && position.col() < cols;
   }
 
-  public Map<Side, Position> getDoors() {
-    final Map<Side, Position> doors = new HashMap<>();
-    for (Side side : Side.values()) {
-      doors.put(side, findDoor(side));
-    }
-    return doors;
-  }
-
   public Map<Crossing, Path> findCrossings() {
     final Map<Crossing, Path> crossings = new HashMap<>();
     final List<Crossing> list =
@@ -49,9 +45,10 @@ public record MundaneRoom(char id, int rows, int cols, Set<Position> walls) {
             new Crossing(Side.LEFT, Side.RIGHT),
             new Crossing(Side.LEFT, Side.TOP),
             new Crossing(Side.LEFT, Side.BOTTOM),
+            new Crossing(Side.TOP, Side.BOTTOM),
             new Crossing(Side.TOP, Side.RIGHT),
             new Crossing(Side.BOTTOM, Side.RIGHT));
-    final Map<Side, Position> doors = getDoors();
+    final Map<Side, Position> doors = doors();
     for (Crossing crossing : list) {
       findShortestPath(doors.get(crossing.from()), doors.get(crossing.to()))
           .ifPresent(c -> crossings.put(crossing, c));
@@ -94,7 +91,7 @@ public record MundaneRoom(char id, int rows, int cols, Set<Position> walls) {
     }
   }
 
-  private Position findDoor(Side side) {
+  private static Position findDoor(Side side, int rows, int cols, Set<Position> walls) {
     switch (side) {
       case LEFT:
       case RIGHT:

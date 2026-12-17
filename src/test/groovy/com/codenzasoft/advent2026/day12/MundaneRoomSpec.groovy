@@ -16,8 +16,8 @@ class MundaneRoomSpec extends Specification {
         ]
 
         when:
-        var room = MundaneRoom.parse('T' as char, lines)
-        var doors = room.getDoors()
+        var room = MundaneRoom.parse(lines)
+        var doors = room.doors()
 
         then:
         doors[Side.LEFT] == new Position(2,0)
@@ -50,7 +50,7 @@ class MundaneRoomSpec extends Specification {
         var crossings = room.findCrossings()
 
         then:
-        crossings.size() == 5
+        crossings.size() == 6
     }
 
     def "test room without crossings"() {
@@ -64,7 +64,7 @@ class MundaneRoomSpec extends Specification {
         ]
 
         when:
-        var room = MundaneRoom.parse('9' as char, lines)
+        var room = MundaneRoom.parse(lines)
 
         then:
         room.findCrossings().isEmpty()
