@@ -40,16 +40,8 @@ public record MundaneRoom(int rows, int cols, Set<Position> walls, Map<Side, Pos
 
   public Map<Crossing, Path> findCrossings() {
     final Map<Crossing, Path> crossings = new HashMap<>();
-    final List<Crossing> list =
-        List.of(
-            new Crossing(Side.LEFT, Side.RIGHT),
-            new Crossing(Side.LEFT, Side.TOP),
-            new Crossing(Side.LEFT, Side.BOTTOM),
-            new Crossing(Side.TOP, Side.BOTTOM),
-            new Crossing(Side.TOP, Side.RIGHT),
-            new Crossing(Side.BOTTOM, Side.RIGHT));
     final Map<Side, Position> doors = doors();
-    for (Crossing crossing : list) {
+    for (Crossing crossing : Crossing.CROSSINGS) {
       findShortestPath(doors.get(crossing.from()), doors.get(crossing.to()))
           .ifPresent(c -> crossings.put(crossing, c));
     }
